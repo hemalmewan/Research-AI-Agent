@@ -1,0 +1,53 @@
+##
+# models.yaml
+#
+# Centralized model configuration for the Research Agent.
+# Defines the AI models used across different providers and task tiers.
+#
+# Providers:
+#   - openrouter: Models accessed via the OpenRouter API gateway
+#   - openai:     Models accessed directly via the OpenAI API
+#   - google:     Models accessed via the Google Generative AI API
+#   - anthropic:  Models accessed via the Anthropic API
+#
+# Model tiers (under each provider's `chat` section):
+#   - general:   Lightweight, cost-efficient model for routine tasks
+#   - strong:    High-capability model for complex or nuanced tasks
+#   - reasoning: Model optimized for multi-step reasoning and analysis
+#
+# Embedding tiers (under each provider's `embedding` section):
+#   - default:   Full-size embedding model for high-accuracy retrieval
+#   - small:     Compact embedding model for faster, lower-cost retrieval
+##
+
+openrouter:
+  chat:
+    general: openai/gpt-4o-mini
+    strong: openai/gpt-4o
+    reasoning: openai/o3-mini
+
+  embedding:
+    default: openai/text-embedding-3-large
+    small: openai/text-embedding-3-small
+
+openai:
+  chat:
+    general: gpt-4o-mini
+    strong: gpt-4o
+    reasoning: o3-mini
+
+  embedding:
+    default: text-embedding-3-large
+    small: text-embedding-3-small
+
+google:
+  chat:
+    general: gemini-2.5-flash
+    strong: gemini-2.5-pro
+    reasoning: gemini-2.5-pro
+
+anthropic:
+  chat:
+    general: claude-3-haiku-20240307
+    strong: claude-3-5-sonnet-20241022
+    reasoning: claude-4.5-opus

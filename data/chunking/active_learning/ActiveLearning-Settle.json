@@ -1,0 +1,662 @@
+[
+  {
+    "text": "--- Page 1 --- Computer Sciences Department Active Learning Literature Survey Burr Settles Technical Report #1648 January 2009  \n--- Page 2 --- Active Learning Literature Survey Burr Settles Computer Sciences Technical Report 1648 University of Wisconsin–Madison Updated on: January 9, 2009  \n--- Page 3 --- Abstract The key idea behind active learning is that a machine learning algorithm can achieve greater accuracy with fewer labeled training instances if it is allowed to choose the data from which is learns. An active learner may ask queries in the form of unlabeled instances to be labeled by an oracle (e.g., a human annotator). Active learning is well-motivated in many modern machine learning problems, where unlabeled data may be abundant but labels are difﬁcult, time-consuming, or expensive to obtain. This report provides a general introduction to active learning and a survey of the literature. This includes a discussion of the scenarios in which queries can be formulated, and an overview of the query strategy frameworks proposed in the literature to date. An analysis of the empirical and theoretical evidence for active learning, a summary of several problem setting variants, and a discussion of related topics in machine learning research are also presented.",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 0,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 4 --- Contents 1 Introduction 2 1.1 What is Active Learning? . . . . . . . . . . . . . . . . . . . . . . 3 1.2 Active Learning Examples . . . . . . . . . . . . . . . . . . . . . 4 1.3 Further Reading . . . . . . . . . . . . . . . . . . . . . . . . . . . 7 2 Scenarios 7 2.1 Membership Query Synthesis . . . . . . . . . . . . . . . . . . . . 8 2.2 Stream-Based Selective Sampling . . . . . . . . . . . . . . . . . 9 2.3 Pool-Based Active Learning . . . . . . . . . . . . . . . . . . . . 10 3 Query Strategy Frameworks 11 3.1 Uncertainty Sampling . . . . . . . . . . . . . . . . . . . . . . . . 11 3.2 Query-By-Committee . . . . . . . . . . . . . . . . . . . . . . . . 12 3.3 Expected Model Change . . . . . . . . . . . . . . . . . . . . . . 15 3.4 Variance Reduction and Fisher Information Ratio . . . . . . . . . 16 3.5 Estimated Error Reduction . . . . . . . . . . . . . . . . . . . . . 19 3.6 Density-Weighted Methods . . . . . . . . . . . . . . . . . . . . . 20 4 Analysis of Active Learning 22 4.1 Empirical Analysis . . . . . . . . . . . . . . . . . . . . . . . . . 22 4.2 Theoretical Analysis . . . . . . . . . . . . . . . . . . . . . . . . 22 5 Problem Setting Variants 24 5.1 Active Learning for Structured Outputs . . . . . . . . . . . . . . 25 5.2 Batch-Mode Active Learning . . . . . . . . . . . . . . . . . . . . 26 5.3 Active Learning With Costs . . . . . . . . . . . . . . . . . . . . . 27 5.4 Alternative Query Types . . . . . . . . . . . . . . . . . . . . . . 28 6 Related Research Areas 30 6.1 Semi-Supervised Learning . . . . . . . . . . . . . . . . . . . . . 30 6.2 Reinforcement Learning . . . . . . . . . . . . . . . . . . . . . . 31 6.3 Equivalence Query Learning . . . . . . . . . . . . . . . . . . . . 32 6.4 Active Class Selection . . . . . . . . . . . . . . . . . . . . . . . 32 6.5 Active Feature Acquisition and Classiﬁcation . . . . . . . . . . . 33 6.6 Model Parroting and Compression . . . . . . . . . . . . . . . . . 33 Bibliography 34 1",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 1,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 5 --- 1 Introduction This report provides a general review of the literature on active learning. There have been a host of algorithms and applications for learning with queries over the years, and this document is an attempt to distill the core ideas, methods, and applications that have been considered by the machine learning community. To make this survey more useful in the long term, an online version will be updated and maintained indeﬁnitely at: http://pages.cs.wisc.edu/∼bsettles/active-learning/ When referring to this document, I recommend using the following citation: Burr Settles. Active Learning Literature Survey. Computer Sciences Tech- nical Report 1648, University of Wisconsin–Madison. 2009. An appropriate BIBTEX entry is: @techreport{settles.tr09, Author = {Burr Settles}, Institution = {University of Wisconsin--Madison}, Number = {1648}, Title = {Active Learning Literature Survey}, Type = {Computer Sciences Technical Report}, Year = {2009} } This document is written for a machine learning audience, and assumes the reader has a working knowledge of supervised learning algorithms (particularly statisti- cal methods). For a good introduction to general machine learning, I recommend Mitchell (1997) or Duda et al. (2001). This review is by no means comprehensive. My research deals primarily with applications in natural language processing and bioinformatics, thus much of the empirical active learning work I am familiar with is in these areas. Active learning (like so many subﬁelds in computer science) is growing and evolving rapidly, so it is difﬁcult for one person to provide an ex- haustive summary. I apologize in advance for any oversights or inaccuracies, and encourage interested readers to submit additions, comments, and corrections to me at: bsettles@cs.wisc.edu. 2",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 2,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 6 --- 1.1 What is Active Learning? Active learning (also called “query learning,” or sometimes “optimal experimental design” in the statistics literature) is a subﬁeld of machine learning and, more gen- erally, artiﬁcial intelligence. The key hypothesis is that, if the learning algorithm is allowed to choose the data from which it learns—to be “curious,” if you will—it will perform better with less training. Why is this a desirable property for learning algorithms to have? Consider that, for any supervised learning system to perform well, it must often be trained on hundreds (even thousands) of labeled instances. Sometimes these labels come at little or no cost, such as the the “spam” ﬂag you mark on unwanted email messages, or the ﬁve-star rating you might give to ﬁlms on a social networking website. Learning systems use these ﬂags and ratings to better ﬁlter your junk email and suggest movies you might enjoy. In these cases you provide such labels for free, but for many other more sophisticated supervised learning tasks, labeled instances are very difﬁcult, time-consuming, or expensive to obtain. Here are a few examples: • Speech recognition. Accurate labeling of speech utterances is extremely time consuming and requires trained linguists. Zhu (2005a) reports that annotation at the word level can take ten times longer than the actual au- dio (e.g., one minute of speech takes ten minutes to label), and annotating phonemes can take 400 times as long (e.g., nearly seven hours). The prob- lem is compounded for rare languages or dialects. • Information extraction. Good information extraction systems must be trained using labeled documents with detailed annotations. Users highlight entities or relations of interest in text, such as person and organization names, or whether a person works for a particular organization. Locating entities and relations can take half an hour for even simple newswire stories (Settles et al., 2008a). Annotations for other knowledge domains may require addi- tional expertise, e.g., annotating gene and disease mentions for biomedical information extraction often requires PhD-level biologists. • Classiﬁcation and ﬁltering. Learning to classify documents (e.g., articles or web pages) or any other kind of media (e.g., image, audio, and video ﬁles) requires that users label each document or media ﬁle with particular labels, like “relevant” or “not relevant.” Having to annotate thousands of these instances can be tedious and even redundant. 3",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 3,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 7 --- Active learning systems attempt to overcome the labeling bottleneck by asking queries in the form of unlabeled instances to be labeled by an oracle (e.g., a human annotator). In this way, the active learner aims to achieve high accuracy using as few labeled instances as possible, thereby minimizing the cost of obtaining labeled data. Active learning is well-motivated in many modern machine learning problems where data may be abundant but labels are scarce or expensive to obtain. Note that this kind of active learning is related in spirit, though not to be confused, with the family of instructional techniques by the same name in the education literature [CITATION]. 1.2 Active Learning Examples machine learning model L U labeled training set unlabeled pool oracle (e.g., human annotator) learn a model select queries [FIGURE]: The pool-based active learning cycle. There are several scenarios in which active learners may pose queries, and there are also several different query strategies that have been used to decide which instances are most informative. In this section, I present two illustrative examples in the pool-based active learning setting (in which queries are selected from a large pool of unlabeled instances U) using an uncertainty sampling query strategy (which selects the instance in the pool about which the model is least certain how to label). Sections 2 and 3 describe all the active learning scenarios and query strategy frameworks in more detail. 4",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 4,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 8 --- -3 -2 -1 0 1 2 3 -4 -2 0 2 4 -3 -2 -1 0 1 2 3 -4 -2 0 2 4 -3 -2 -1 0 1 2 3 -4 -2 0 2 4 (a) (b) (c) [FIGURE]: An illustrative example of pool-based active learning. (a) A toy data set of 400 instances, evenly sampled from two class Gaussians. The instances are represented as points in a 2D feature space. (b) A logistic regression model trained with 30 labeled instances randomly drawn from the problem domain. The line represents the decision boundary of the classiﬁer (accuracy = 0.7). (c) A logistic regression model trained with 30 actively queried instances using uncertainty sampling (accuracy = 0.9). [FIGURE] illustrates the pool-based active learning cycle. A learner may begin with a small number of instances in the labeled training set L, request labels for one or more carefully selected instances, learn from the query results, and then leverage its new knowledge to choose which instances to query next. Once a query has been made, there are usually no additional assumptions on the part of the learning algorithm. The new labeled instance is simply added to the labeled set L, and the learner proceeds from there in a standard supervised way. There are a few exceptions to this, such as when the learner is allowed to make alternative types of queries (Section 5.4), or when active learning is combined with semi- supervised learning (Section 6.1). [FIGURE] shows the potential of active learning in a way that is easy to visu- alize. This is a toy data set generated from two Gaussians centered at (-2,0) and (2,0) with standard deviation σ = 1, each representing a different class distribu- tion. [FIGURE](a) shows the resulting data set after 400 instances are sampled (200 from each class); instances are represented as points in a 2D feature space. In a real-world setting these instances may be available, but their labels usually are not. [FIGURE](b) illustrates the traditional supervised learning approach after randomly selecting 30 instances for labeling, drawn i.i.d. from the unlabeled pool U. The line shows the linear decision boundary of a logistic regression model (i.e., where the posterior equals 0.5) trained using these 30 points. Notice that most of the la- beled instances in this training set are far from zero on the horizontal axis, which 5",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 5,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 9 --- 0.5 0.6 0.7 0.8 0.9 1 0 20 40 60 80 100 accuracy number of instance queries uncertainty sampling random [FIGURE]: Learning curves for text classiﬁcation: baseball vs. hockey. Curves plot clas- siﬁcation accuracy as a function of the number of documents queried for two se- lection strategies: uncertainty sampling (active learning) and random sampling (passive learning). We can see that the active learning approach is superior here because its learning curve dominates that of random sampling. is where the Bayes optimal decision boundary should probably be. As a result, this classiﬁer only achieves accuracy = 0.7 on the remaining unlabeled points. [FIGURE](c), however, tells a very different story. The active learner uses uncer- tainty sampling to focus on instances closest to its decision boundary, assuming it can adequately explain those in other parts of the input space characterized by U. As a result, it avoids requesting labels for redundant or irrelevant instances, and achieves accuracy = 0.9 with a mere 30 labeled instances. That is a 67% reduction in error compared to “passive” supervised learning (i.e., random sampling), and less than 10% of the data was labeled. Now let us consider active learning for a real-world learning task: text classiﬁ- cation. In this example, a learner must distinguish between baseball and hockey documents from the 20 Newsgroups corpus [CITATION], which consists of 2,000 Usenet documents evenly divided between the two classes. Active learning al- gorithms are generally evaluated by constructing learning curves, which plot the evaluation measure of interest (e.g., accuracy) as a function of the number of 6",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 6,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 10 --- new instance queries that are labeled and added to L. [FIGURE] presents learning curves for the ﬁrst 100 instances labeled using uncertainty sampling and random sampling. The reported results are for a logistic regression model averaged over ten folds using cross-validation. After labeling 30 new instances, the accuracy of uncertainty sampling is 0.810, while the random baseline is only 0.730. As can be seen, the active learning curve dominates the baseline curve for all of the points shown in this ﬁgure. We can conclude that an active learning algorithm is superior to some other approach (e.g., a random baseline that represent traditional passive supervised learning) if it dominates the other for most or all of the points along their learning curves. 1.3 Further Reading To my knowledge, this is the ﬁrst and only large-scale survey of the active learning literature. One way to view this document is as a heavily annotated bibliography of the ﬁeld, and the citations within a particular section or subsection of interest serve as good starting points for further investigation. There have also been a few PhD theses over the years dedicated to active learning, with rich related work sections. In fact, this report originated as a chapter in my PhD thesis [CITATION], which focuses on active learning with structured instances and potentially varied annotation costs. Also of interest may be the related work chapters of Tong (2001), which considers active learning for support vector machines and Bayesian networks, and Monteleoni (2006), which considers more theoretical aspects of active learning for classiﬁcation. 2 Scenarios There are several different problem scenarios in which the learner may be able to ask queries. The three main settings that have been considered in the literature are (i) membership query synthesis, (ii) stream-based selective sampling, and (iii) pool-based active learning. [FIGURE] illustrates the differences among these three scenarios. The remainder of this section provides an overview of the different active learning settings. 7",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 7,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 11 --- instance space or input distribution U sample a large pool of instances sample an instance model generates a query de novo model decides to query or discard model selects the best query membership query synthesis stream-based selective sampling pool-based active learning query is labeled by the oracle [FIGURE]: Diagram illustrating the three main active learning scenarios. 2.1 Membership Query Synthesis One of the ﬁrst active learning scenarios to be investigated is learning with mem- bership queries [CITATION]. In this setting, the learner may request labels for any unlabeled instance in the input space, including (and typically assuming) queries that the learner generates de novo, rather than those sampled from some underlying natural distribution. Efﬁcient query synthesis is often tractable and efﬁcient for ﬁnite problem domains [CITATION]. The idea of synthesizing queries has also been extended to regression learning tasks, such as learning to predict the absolute coordinates of a robot hand given the joint angles of its me- chanical arm as inputs [CITATION]. Query synthesis is reasonable for many problems, but labeling such arbitrary instances can be awkward if the oracle is a human annotator. For example, Baum and Lang (1992) employed membership query learning with human oracles to train a neural network to classify handwritten characters. They encountered an unexpected problem: many of the query images generated by the learner con- tained no recognizable symbols, only artiﬁcial hybrid characters that had no nat- ural semantic meaning. Similarly, one could imagine that membership queries for natural language processing tasks might create streams of text or speech that amount to gibberish. The stream-based and pool-based scenarios (described in the next sections) have been proposed to address these limitations. However, King et al. (2004) describe an innovative and promising real-world application of the membership query scenario. They employ a “robot scientist” 8",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 8,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 12 --- which can execute a series of autonomous biological experiments to discover metabolic pathways in the yeast Saccharomyces cerevisiae. Here, an instance is a mixture of chemical solutions that constitute a growth medium, as well as a particular yeast mutant. A label, then, is whether or not the mutant thrived in the growth medium. All experiments are autonomously synthesized using an active learning approach based on inductive logic programming, and physically performed using a laboratory robot. This active method results in a three-fold de- crease in the cost of experimental materials compared to na¨ıvely running the least expensive experiment, and a 100-fold decrease in cost compared to randomly gen- erated experiments. In domains where labels come not from human annotators, but from experiments such as this, query synthesis may be a promising direction for automated scientiﬁc discovery. 2.2 Stream-Based Selective Sampling An alternative to synthesizing queries is selective sampling [CITATION]. The key assumption is that obtaining an unlabeled instance is free (or inexpen- sive), so it can ﬁrst be sampled from the actual distribution, and then the learner can decide whether or not to request its label. This approach is sometimes called stream-based or sequential active learning, as each unlabeled instance is typically drawn one at a time from the data source, and the learner must decide whether to query or discard it. If the input distribution is uniform, selective sampling may well behave like membership query learning. However, if the distribution is non- uniform and (more importantly) unknown, we are guaranteed that queries will still be sensible, since they come from a real underlying distribution. The decision whether or not to query an instance can be framed several ways. One approach is to evaluate samples using some “informativeness measure” or “query strategy” (see Section 3 for examples) and make a biased random deci- sion, such that more informative instances are more likely to be queried [CITATION]. Another approach is to compute an explicit region of uncer- tainty [CITATION], i.e., the part of the instance space that is still ambiguous to the learner, and only query instances that fall within it. A na¨ıve way of doing this is to set a minimum threshold on an informativeness measure which deﬁnes the region. Instances whose evaluation is above this threshold are then queried. Another more principled approach is to deﬁne the region that is still unknown to the overall model class, i.e., to the set of hypotheses consistent with the current la- beled training set called the version space [CITATION]. In other words, if any two models of the same model class (but different parameter settings) agree on all 9",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 9,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 13 --- the labeled data, but disagree on some unlabeled instance, then that instance lies within the region of uncertainty. Calculating this region completely and explicitly is computationally expensive, however, and it must be maintained after each new query. As a result, approximations are used in practice (Seung et al., 1992; Cohn et al., 1994; Dasgupta et al., 2008). The stream-based scenario has been studied in several real-world tasks, includ- ing part-of-speech tagging [CITATION], sensor scheduling (Kr- ishnamurthy, 2002), and learning ranking functions for information retrieval [CITATION]. Fujii et al. (1998) employ selective sampling for active learning in word sense disambiguation, e.g., determining if the word “bank” means land alongside a river or a ﬁnancial institution in a given context (only they study Japanese words in their work). The approach not only reduces annotation effort, but also limits the size of the database used in nearest-neighbor learning, which in turn expedites the classiﬁcation algorithm. It is worth noting that some authors (e.g., Thompson et al., 1999; Moskovitch et al., 2007) use “selective sampling” to refer to the pool-based scenario described in the next section. Under this interpretation, the term merely signiﬁes that queries are made with a select set of instances sampled from a real data distribution. However, in most of the literature selective sampling refers to the stream-based scenario described here. 2.3 Pool-Based Active Learning For many real-world learning problems, large collections of unlabeled data can be gathered at once. This motivates pool-based active learning [CITATION], which assumes that there is a small set of labeled data L and a large pool of unlabeled data U available. Queries are selectively drawn from the pool, which is usually assumed to be closed (i.e., static or non-changing), although this is not strictly necessary. Typically, instances are queried in a greedy fashion, according to an informativeness measure used to evaluate all instances in the pool (or, per- haps if U is very large, some subsample thereof). The examples from Section 1.2 use this active learning setting. The pool-based scenario has been studied for many real-world problem do- mains in machine learning, such as text classiﬁcation (Lewis and Gale, 1994; Mc- Callum and Nigam, 1998; Tong and Koller, 2000; Hoi et al., 2006a), information extraction (Thompson et al., 1999; Settles and Craven, 2008), image classiﬁcation and retrieval (Tong and Chang, 2001; Zhang and Chen, 2002), video classiﬁcation 10",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 10,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 14 --- and retrieval (Yan et al., 2003; Hauptmann et al., 2006), speech recognition [CITATION], and cancer diagnosis [CITATION] to name a few. The main difference between stream-based and pool-based active learning is that the former scans through the data sequentially and makes query decisions individually, whereas the latter evaluates and ranks the entire collection before selecting the best query. While the pool-based scenario appears to be much more common among application papers, one can imagine settings where the stream- based approach is more appropriate. For example, when memory or processing power may be limited, as with mobile and embedded devices. 3 Query Strategy Frameworks All active learning scenarios involve evaluating the informativeness of unlabeled instances, which can either be generated de novo or sampled from a given distribu- tion. There have been many proposed ways of formulating such query strategies in the literature. This section provides an overview of the general frameworks used to date. From this point on, I use the notation x∗ A to refer to the most informative instance (i.e., the optimal query) according to some query selection algorithm A. 3.1 Uncertainty Sampling Perhaps the simplest and most commonly used query framework is uncertainty sampling [CITATION]. In this framework, an active learner queries the instances about which it is least certain how to label. This approach is of- ten straightforward for probabilistic learning models. For example, when using a probabilistic model for binary classiﬁcation, an uncertainty sampling strategy simply queries the instance whose posterior probability of being positive is near- est 0.5 (Lewis and Gale, 1994; Lewis and Catlett, 1994). A more general uncertainty sampling strategy uses entropy [CITATION] as an uncertainty measure: x∗ ENT = argmax x − X i P(yi|x; θ) log P(yi|x; θ), where yi ranges over all possible labelings. Entropy in an information-theoretic measure that represents the amount of information needed to “encode” a distri- bution. As such, it is often thought of as a measure of uncertainty or impurity 11",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 11,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 15 --- in machine learning. For binary classiﬁcation, entropy-based uncertainty sam- pling is identical to choosing the instance with posterior closest to 0.5. However, the entropy-based approach can be generalized easily to probabilistic multi-label classiﬁers and probabilistic models for more complex structured instances, such as sequences [CITATION] and trees [CITATION]. An alternative to entropy in these more complex settings involves querying the instance whose best labeling is the least conﬁdent: x∗ LC = argmin x P(y∗|x; θ), where y∗= argmaxy P(y|x; θ) is the most likely class labeling. This sort of strat- egy has been shown to work well, for example, with conditional random ﬁelds or CRFs [CITATION] for active learning in information extraction tasks (Culotta and McCallum, 2005; Settles and Craven, 2008). For binary classiﬁca- tion, this approach is equivalent to the entropy-based strategy. Uncertainty sampling strategies may also be employed with non-probabilistic models. One of the ﬁrst works to explore uncertainty sampling used a decision tree classiﬁer [CITATION] by modifying it to have probabilistic output. Similar approaches have been applied to active learning with nearest-neighbor (a.k.a. “memory-based” or “instance-based”) classiﬁers (Fujii et al., 1998; Lin- denbaum et al., 2004), by allowing each neighbor to vote on the class label of x, with the proportion of these votes representing the posterior label probability. Tong and Koller (2000) also experiment with an uncertainty sampling strategy for support vector machines or SVMs [CITATION], that involves querying the instance closest to the linear decision boundary. This last approach is analogous to uncertainty sampling with a probabilistic binary linear classiﬁer, such as logistic regression or na¨ıve Bayes. 3.2 Query-By-Committee Another, more theoretically-motivated query selection framework is the query- by-committee (QBC) algorithm [CITATION]. The QBC approach involves maintaining a committee C = {θ(1), . . . , θ(C)} of models which are all trained on the current labeled set L, but represent competing hypotheses. Each committee member is then allowed to vote on the labelings of query candidates. The most informative query is considered to be the instance about which they most disagree. The fundamental premise behind the QBC framework is minimizing the ver- sion space, which is (as mentioned in Section 2.2) the set of hypotheses that are 12",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 12,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 16 --- (a) (b) [FIGURE]: Version space examples for (a) linear and (b) axis-parallel box classiﬁers. All hypotheses are consistent with the labeled training data in L (as indicated by shaded polygons), but each represents a different model in the version space. consistent with the current labeled training data L. [FIGURE] illustrates the concept of version spaces for (a) linear functions and (b) axis-parallel box classiﬁers in different binary classiﬁcation tasks. If we view machine learning as a search for the “best” model within the version space, then our goal in active learning is to constrain the size of this space as much as possible (so that the search can be more precise) with as few labeled instances as possible. This is exactly what QBC does, by querying in controversial regions of the input space. In order to implement a QBC selection algorithm, one must: i. be able to construct a committee of models that represent different regions of the version space, and ii. have some measure of disagreement among committee members. Seung et al. (1992) accomplish the ﬁrst task simply by sampling a commit- tee of two random hypotheses that are consistent with L. For generative model classes, this can be done more generally by randomly sampling an arbitrary num- ber of models from some posterior distribution P(θ|L). For example, McCallum and Nigam (1998) do this for na¨ıve Bayes by using the Dirichlet distribution over model parameters, whereas Dagan and Engelson (1995) sample hidden Markov models or HMMs by using the Normal distribution. For other model classes, such as discriminative or non-probabilistic models, Abe and Mamitsuka (1998) 13",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 13,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 17 --- have proposed query-by-boosting and query-by-bagging, which employ the well- known ensemble learning methods boosting [CITATION] and bag- ging [CITATION] to construct committees. Melville and Mooney (2004) pro- pose another ensemble-based method that explicitly encourages diversity among committee members. There is no general agreement in the literature on the appro- priate committee size to use, which may in fact vary by model class or applica- tion. However, even small committee sizes (e.g., two or three) have been shown to work well in practice (Seung et al., 1992; McCallum and Nigam, 1998; Settles and Craven, 2008). For measuring the level of disagreement, two main approaches have been pro- posed. The ﬁrst is vote entropy [CITATION]: x∗ V E = argmax x − X i V (yi) C log V (yi) C , where yi again ranges over all possible labelings, and V (yi) is the number of “votes” that a label receives from among the committee members’ predictions. This can be thought of as a QBC generalization of entropy-based uncertainty sam- pling. Another disagreement measure that has been proposed is average Kullback- Leibler (KL) divergence [CITATION]: x∗ KL = argmax x 1 C C X c=1 D(Pθ(c)∥PC), where: D(Pθ(c)∥PC) = X i P(yi|x; θ(c)) log P(yi|x; θ(c)) P(yi|x; C) . Here θ(c) represents a particular model in the committee, and C represents the committee as a whole, thus P(yi|x; C) = 1 C PC c=1 P(yi|x; θ(c)) is the “consensus” probability that yi is the correct label. KL divergence [CITATION] is an information-theoretic measure of the difference between two probability dis- tributions. So this disagreement measure considers the most informative query to be the one with the largest average difference between the label distributions of any one committee member and the consensus. Aside from the QBC framework, several other query strategies attempt to min- imize the version space as well. For example, Cohn et al. (1994) describe a re- lated selective sampling algorithm for neural networks using a combination of the “most speciﬁc” and “most general” models, which lie at two extremes the version 14",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 14,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 18 --- space given the current training set L. Tong and Koller (2000) propose a pool- based query strategy that tries to minimize the version space for support vector machine classiﬁers directly. The membership query algorithms of Angluin (1988) and King et al. (2004) can also be interpreted as synthesizing de novo instances that limit the size of the version space. However, Haussler (1994) shows that the size of the version space can grow exponentially with the size of L. This means that, in general, the version space of an arbitrary model class cannot be explicitly represented in practice. The QBC framework, rather, uses a committee which is a subset-approximation of the full version space. 3.3 Expected Model Change Another general active learning framework is to query the instance that would impart the greatest change to the current model if we knew its label. An example query strategy in this framework is the “expected gradient length” (EGL) approach for discriminative probabilistic model classes. This strategy was introduced by Settles et al. (2008b) for active learning in the multiple-instance setting (see Sec- tion 5.4), and has also been applied to probabilistic sequence models like CRFs [CITATION]. Since discriminative probabilistic models are usually trained using gradient- based optimization, the “change” imparted to the model can be measured by the length of the training gradient (i.e., the vector used to re-estimate parameter val- ues). In other words, the learner should query the instance x which, if labeled and added to L, would result in the new training gradient of the largest magnitude. Let ∇ℓ(L; θ) be the gradient of the objective function ℓwith respect to the model pa- rameters θ. Now let ∇ℓ(L ∪⟨x, y⟩; θ) be the new gradient that would be obtained by adding the training tuple ⟨x, y⟩to L. Since the query algorithm does not know the true label y in advance, we must instead calculate the length as an expectation over the possible labelings: x∗ EGL = argmax x X i P(yi|x; θ) ∇ℓ(L ∪⟨x, yi⟩; θ) , where ∥· ∥is the Euclidean norm of each resulting gradient vector. Note that, at query time, ∥∇ℓ(L; θ)∥should be nearly zero since ℓconverged at the previous round of training. Thus, we can approximate ∇ℓ(L ∪⟨x, yi⟩; θ) ≈∇ℓ(⟨x, yi⟩; θ) for computational efﬁciency, because the training instances are assumed to be independent. 15",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 15,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 19 --- The intuition behind this framework is that it prefers instances that are likely to most inﬂuence the model (i.e., have greatest impact on its parameters), regard- less of the resulting query label. This approach has been shown to work well in empirical studies, but can be computationally expensive if both the feature space and set of labelings are very large. 3.4 Variance Reduction and Fisher Information Ratio Cohn et al. (1996) propose one of the ﬁrst statistical analyses of active learning, demonstrating how to synthesize queries that minimize the learner’s future error by minimizing its variance. They describe a query strategy for regression learning problems, in which the output label is a real-valued number (rather than from dis- crete set of class labels). They take advantage of the result by Geman et al. (1992) showing that a learner’s expected future generalization error can be decomposed in the following way: ET  (o −y)2|x  = E  (y −E[y|x])2 + (EL[o] −E[y|x])2 + EL  (o −EL[o])2 , where EL[·] is an expectation over some labeled set L of a given size, E[·] is an expectation over the conditional density P(y|x), and ET is an expectation over both. Here also o = g(x; θ) is shorthand for the model’s predicted output for a given instance x (g is the learned function parameterized by θ), while y indicates the true label of the instance. The ﬁrst term on the right-hand side of this equation is the noise, i.e., the variance of the true label y given only x, which does not depend on the model or training data. Such noise may result from stochastic effects of the method used to obtain the true labels, for example, or because the feature representation is inadequate. The second term is the bias, which represents the error due to the model class itself, e.g., if a linear model is used to learn a function that is only approximately linear. This component of the overall error is invariant given a ﬁxed model class. The third term is the model’s variance, which is the remaining component of the learner’s mean squared error with respect to the true regression function. Minimizing the variance, then, is guaranteed to minimize the future generalization error of the model (since the learner itself can do nothing about the noise or bias components). 16",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 16,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 20 --- Cohn et al. (1996) then use the estimated distribution of the model’s output to estimate ˜σ2 o, the variance of the learner after some new instance ˜x has been labeled and added to L, and then query the instance resulting in the greatest future variance reduction: x∗ V R = argmin ˜x ˜σ2 o. They show that this can be done in closed-form for neural networks, Gaussian mixture models, and locally-weighted linear regression. In particular, for neural networks the output variance is approximated by [CITATION]: σ2 o ≈S(L; θ) ∂o ∂θ T  ∂2 ∂θ2S(L; θ) −1 ∂o ∂θ  , where S(L; θ) = 1 L PL l=1(o(l) −y(l))2 is the mean squared error of the current model θ on the training set L. In the equation above, the second and last terms are computed using the gradient of the model’s predicted output with respect to model parameters θ. The middle term is the inverse of a covariance matrix representing a second-order expansion around the objective function S with respect to θ. A closed-form expression for ˜σ2 o can then be derived, given the assumptions that ∂o ∂θ is locally linear (true for most network conﬁgurations) and that variance is Gaussian and constant for all x; further details are given by Cohn (1994). Since the equation is a smooth function and differentiable with respect to any query ˜x in the input space, gradient methods can be used to search for the best possible query that minimizes future variance, and therefore future error. This approach is derived from statistical theories of optimal experimental design [CITATION]. However, the approach of Cohn et al. (1996) applies only to regression tasks, and synthesizes new queries de novo. For many learning problems like text clas- siﬁcation, this technique cannot be used. More recently, though, Zhang and Oles (2000) have proposed an analogous approach for selecting optimal queries in a pool-based setting for discriminative classiﬁers based on Fisher information. Formally, Fisher information I(θ) is the variance of the score, which is the par- tial derivative of the log-likelihood function with respect to model parameters θ [CITATION]. Fisher information is given by: I(θ) = − Z x P(x) Z y P(y|x; θ) ∂2 ∂θ2 log P(y|x; θ), and can be interpreted as the overall uncertainty about an input distribution P(x) with respect to the estimated model parameters. For a model with multiple pa- rameters, Fisher information takes the form of a covariance matrix. The optimal 17",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 17,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 21 --- instance to query, then, is the one which minimizes the Fisher information ratio: x∗ FIR = argmin x tr Ix(θ)−1IU(θ)  , where Ix(θ) is the Fisher information matrix for an unlabeled query candidate x ∈U, and IU(θ) is the analogous matrix integrated over the entire unlabeled pool. The trace function tr(·) is the sum of the terms along the principal diagonal of a matrix, thus the equation above provides us with a ratio given by the inner product of Ix(θ)’s inverse matrix and IU(θ). The key idea behind the Fisher information ratio is that Ix(θ) will tell us not only how uncertain the model is about x (e.g., the magnitude of the matrix di- agonal), but it also tells us which model parameters are most responsible for this uncertainty, as it is encoded in the matrix. Likewise, IU(θ) can tell us the same information about the entire unlabeled pool. By minimizing the ratio above, the learner will tend to query the instance whose model variance is most similar to the overall input distribution approximated by U. A more formal explanation as to why this is the optimal approach stems from the Cram´er-Rao lower-bound on asymptotic efﬁciency, as explained by Zhang and Oles (2000). They apply this method to text classiﬁcation using binary logistic regression. Hoi et al. (2006a) extend this approach to active text classiﬁcation in the batch-mode setting (see Section 5.2) in which a set of queries Q is selected all at once in an attempt to minimize the ratio between IQ(θ) and IU(θ). Settles and Craven (2008) have also generalized the Fisher information ratio approach to probabilistic sequence models such as CRFs. The query strategies of variance reduction [CITATION] and Fisher in- formation ratio [CITATION], while designed for different tasks and active learning scenarios, are grouped together here because they can be viewed as strategies under a more general variance minimization framework. Both are grounded in statistics, and both select the optimal query to reduce model variance given the assumptions. There are some practical disadvantages to these methods, however, in terms of computational complexity. In both strategies, estimating the variance requires inverting a K × K matrix for each new instance, where K is the number of parameters in the model θ, resulting in a time complexity of O(UK3), where U is the size of the query pool U. This quickly becomes intractable for large K, which is a common occurrence in, say natural language tasks. For vari- ance estimation with neural networks, Paass and Kindermann (1995) propose a sampling approach based on Markov chains to address this problem. For invert- ing the Fisher information matrix, Hoi et al. (2006a) use principal component 18",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 18,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 22 --- analysis to reduce the dimensionality of the parameter space. Alternatively, Set- tles and Craven (2008) approximate the matrix with its diagonal vector, which can be inverted in only O(K) time. However, these methods are still empirically much slower than simpler query strategies like uncertainty sampling. 3.5 Estimated Error Reduction Query strategies that attempt to minimize generalization error directly have also been considered in the literature. The algorithms in the previous section mini- mize error indirectly by reducing model variance, however, this cannot be done in closed form for all model classes. We can instead estimate the expected future error that would result if some new instance x is labeled and added to L, and then select the instance that minimizes that expectation. The idea is similar in spirit to the EGL strategy (Section 3.3), but differs in that we want to query for minimal expected future error, as opposed to maximal expected model change. Roy and McCallum (2001) ﬁrst proposed the estimated error reduction frame- work for text classiﬁcation using na¨ıve Bayes. Zhu et al. (2003) combined this framework with a semi-supervised learning approach (Section 6.1), resulting in a dramatic improvement over random or uncertainty sampling. Guo and Greiner (2007) employ an “optimistic” variant1 that also biases the expectation toward the most likely label, using uncertainty sampling as a fallback strategy when the ora- cle provides an unexpected labeling. The estimated error reduction framework has the dual advantage of being near-optimal and not dependent on the model class. All that is required is an appropriate loss function and a way to estimate posterior label probabilities. For example, strategies in this framework have been success- fully used with a variety of models including na¨ıve Bayes [CITATION], Gaussian random ﬁelds [CITATION], logistic regression [CITATION], and support vector machines [CITATION]. Unfortunately, estimated error reduction may also be the most prohibitively expensive query selection framework. Not only does it require estimating the ex- pected future error over U for each query, but a new model must be incrementally re-trained for each possible query labeling, which in turn iterates over the en- tire pool. This leads to a drastic increase in computational cost. For some model classes such as Gaussian random ﬁelds [CITATION], the incremental training procedure is efﬁcient and exact, making this approach fairly practical. For a many 1Guo and Greiner refer to their strategy as maximizing “mutual information.” However, their formulation is, in fact, equivalent to minimizing the expected future log-loss. 19",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 19,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 23 --- other model classes, this is not the case. For example, a binary logistic regression model would require O(ULG) time complexity simply to choose the next query, where U is the size of the unlabeled pool U, L is the size of the current training set L, and G is the number of gradient computations required by the by optimization procedure until convergence. A classiﬁcation task with three or more labels using a MaxEnt model [CITATION] would require O(M 2ULG) time complex- ity, where M is the number of class labels. For a sequence labeling task using CRFs, the complexity explodes to O(TM T+2ULG), where T is the length of an input sequence. Because of this, the applications of the estimated error reduc- tion framework have mostly only considered simple binary classiﬁcation tasks. Moreover, because the approach is often still impractical, some researchers have resorted to subsampling the pool U when selecting queries [CITATION] or using only approximate training techniques [CITATION]. 3.6 Density-Weighted Methods It has been suggested that uncertainty sampling and QBC strategies are prone to querying outliers, which is a main motivating factor behind the Fisher informa- tion and estimated error reduction frameworks (Roy and McCallum, 2001; Zhu et al., 2003; Hoi et al., 2006b). [FIGURE] illustrates this problem for a binary linear classiﬁer using uncertainty sampling. The least certain instance lies on the classi- ﬁcation boundary, but is not “representative” of other instances in the distribution, so knowing its label is unlikely to improve accuracy on the data as a whole. QBC and EGL may exhibit similar behavior, by spending time querying possible out- liers simply because they are controversial, or are expected to impart signiﬁcant change in the model. The Fisher information and estimated error reduction strate- gies avoid such traps implicitly, by utilizing the unlabeled pool U when estimating ratios and future errors (respectively). We can also model the input distribution in query selection strategies explicitly. The information density framework presented by Settles and Craven (2008), and further analyzed in Chapter 4 of Settles (2008), is a density-weighting tech- nique. The main idea is that informative instances should not only be those which are uncertain, but also those which are “representative” of the input distribution (i.e., inhabit dense regions of the input space). Therefore, we wish to query in- stances as follows: x∗ ID = argmax x φA(x) × 1 U U X u=1 sim(x, x(u)) !β . 20",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 20,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 24 --- A B [FIGURE]: An illustration of when uncertainty sampling can be a poor strategy for classiﬁ- cation. Shaded polygons represent labeled instances in L, and circles represent unlabeled instances in U. Since A is on the decision boundary, it would be queried as the most uncertain. However, querying B is likely to result in more information about the data distribution as a whole. Here, φA(x) represents the informativeness of x according to some “base” query strategy A, such as an uncertainty sampling or QBC approach. The second term weights the informativeness of x by its average similarity to all other instances in the input distribution (as approximated by U), subject to a parameter β that controls the relative importance of the density term. This formulation was ﬁrst published by Settles and Craven (2008), however it is not the only strategy to consider density and representativeness in the literature. McCallum and Nigam (1998) also developed a density-weighted QBC approach for text classiﬁcation with na¨ıve Bayes, which is a special case of information den- sity. Fujii et al. (1998) considered a query strategy for nearest-neighbor methods that selects queries that are (i) unlike the labeled instances already in L, and (ii) most similar to the unlabeled instances in U. Nguyen and Smeulders (2004) have also proposed a density-based approach that ﬁrst clusters instances and tries to avoid querying outliers by propagating label information to instances in the same cluster. Similarly, Xu et al. (2007) use clustering to construct sets of queries for batch-mode active learning (Section 5.2) with SVMs. Reported results in all these approaches are superior to methods that do not consider density or representative- ness measures. Furthermore, Settles and Craven (2008) show that if densities can be pre-computed efﬁciently and cached for later use, the time required to select the next query is essentially no different than the base informativeness measure (e.g., uncertainty sampling). 21",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 21,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 25 --- 4 Analysis of Active Learning This section discusses some of the empirical and theoretical evidence for how and when active learning works in practice. 4.1 Empirical Analysis An important question is: does active learning actually work? Most empirical results in the literature suggest yes (e.g., Cohn et al., 1994; Thompson et al., 1999; Tong and Koller, 2000; Tur et al., 2005; Settles and Craven, 2008), however, there are caveats. First, consider that a training set built in cooperation with an active learner is inherently tied to the learning model that was used to generate it (i.e., the model selecting the queries). Therefore, the labeled instances are not drawn i.i.d. from the underlying data distribution. If one were to change models—as we often do in machine learning when the state of the art advances—this training set may no longer be as useful to the new model class. Baldridge and Osborne (2004) study these effects for several natural language parsers and suggest some techniques for better model generalization. Schein and Ungar (2007) also show that active learning can sometimes require more labeled instances than “passive” supervised learning for the same model class, in their case logistic regression. Guo and Schuurmans (2008) demonstrate that general active learning strategies, when employed in a batch-mode setting (Section 5.2) are also often much worse than random i.i.d. sampling. Anecdotally, however, active learning does reduce the number of labeled instances required to achieve a given level of accuracy in most reported cases (though this may be due to the publication bias). 4.2 Theoretical Analysis A theoretical case for why and when active learning should work remains some- what elusive, although there have been some recent advances. In particular, it would be nice to have some sort of bound on the number of queries required to learn a sufﬁciently accurate model for a given task, and theoretical guarantees that this number is less than in the passive supervised setting. Consider the follow- ing toy learning task to illustrate the potential of active learning. Suppose that instances are points lying on a one-dimensional line, and our model class is a 22",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 22,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 26 --- simple binary thresholding function g parameterized by θ: g(x; θ) = ( 1 if x > θ, and 0 otherwise. According to the probably approximately correct (PAC) learning model [CITATION], if the underlying data distribution can be perfectly classiﬁed by some hy- pothesis θ, then it is enough to draw O(1/ϵ) random labeled instances, where ϵ is the maximum desired error rate. Now consider an active learning setting, in which we can acquire the same number of unlabeled instances from this distribu- tion for free. If we arrange these points on the real line, their (unknown) labels are a sequence of zeros followed by ones, and our goal is to quickly discover the loca- tion at which the transition occurs. By conducting a simple binary search through these unlabeled instances, a classiﬁer with error less than ϵ can be achieved with a mere O(log 1/ϵ) queries—since all other labels can be inferred—resulting in an exponential reduction in the number of labeled instances required. Of course, this is a one-dimensional, perfectly separable, noiseless, binary toy learning task. Generalizing this phenomenon to more interesting and realistic problem settings is the focus of much theoretical work in active learning. Unfortunately, little more is known. There have been some fairly strong theo- retical results for the membership query scenario, in which the learner is allowed to create query instances de novo and acquire their labels (Angluin, 1988, 2001). However, such instances can be difﬁcult for humans to annotate [CITATION] and may result in querying outliers, because they are not created according to an underlying natural distribution. Since a great many applications for active learning assume that unlabeled data (drawn from some natural distribution) are available, these results also have limited practical impact. The main theoretical result to date in the stream-based and pool-based sce- narios seems to be an analysis of the query-by-committee (QBC) algorithm by Freund et al. (1997). They show that, under certain assumptions, it is possible to achieve generalization error ϵ after seeing O(d/ϵ) unlabeled instances, where d is the Vapnik-Chervonenkis (VC) dimension [CITATION] of the model space, and requesting only O(d log 1/ϵ) labels. This, like the toy example above, is an exponential improvement over the typical O(d/ϵ) sample complex- ity of the supervised setting. This result is tempered somewhat by the compu- tational complexity of the QBC algorithm in practice, although Gilad-Bachrach et al. (2006) suggest some improvements by limiting the version space via kernel functions. 23",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 23,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 27 --- Dasgupta et al. (2005) propose a variant of the perceptron update rule which can achieve the same sample complexity bounds as reported for QBC, but for a single linear classiﬁer. In earlier work, Dasgupta (2004) also provided a variety of theoretical upper and lower bounds for active learning in more general pool- based settings. In particular, if using linear classiﬁers the sample complexity can explode to O(1/ϵ) in the worst case, which offers no improvement over standard supervised learning, but is also no worse. However, Balcan et al. (2008) also show that, under an asymptotic setting, active learning is always better than supervised learning in the limit. Most of these results have used theoretical frameworks similar to the standard PAC model, and necessarily assume that the learner knows the correct concept class in advance. Put another way, they assume that some model in our hypothesis class can perfectly classify the instances, and that the data are also noise-free. To address these limitations, there has been some more recent theoretical work in ag- nostic active learning [CITATION], which only requires that the unlabeled instances be drawn i.i.d. from a ﬁxed distribution, and even noisy distributions are allowed. Hanneke (2007) extends this work by providing upper bounds on query complexity for the agnostic setting, and Dasgupta et al. (2008) propose a some- what more efﬁcient query selection algorithm. Cesa-Bianchi et al. (2005) have also shown that active learning is possible in the “regret” framework, also known as online adversarial learning. However, most positive theoretical results to date have been based on in- tractable algorithms, or methods otherwise too prohibitively complex and par- ticular to be used in practice. The few analyses performed on efﬁcient algorithms have assumed uniform or near-uniform input distributions (Balcan et al., 2006; Dasgupta et al., 2005), or severely restricted hypothesis spaces. Furthermore, these studies have largely only been for simple (often binary) classiﬁcation prob- lems, with few implications for more complex models (e.g., that label structured instances like sequences and trees), which are central to many large-scale infor- mation management tasks addressed by the machine learning community today. 5 Problem Setting Variants This section discusses some of the generalizations and extensions of traditional active learning work into more complex problem settings. 24",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 24,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 28 --- start null The org ACME Inc. ofces in loc announced... Chicago null The ACME Inc. offices in Chicago announced ... null null null org org loc x = y = ... (a) (b) [FIGURE]: An information extraction example viewed as a sequence labeling task. (a) A sample input sequence x and corresponding label sequence y. (b) A se- quence model represented as a ﬁnite state machine, illustrating the path of ⟨x, y⟩through the model. 5.1 Active Learning for Structured Outputs Active learning for classiﬁcation tasks has been widely studied (e.g., Cohn et al., 1994; Zhang and Oles, 2000; Guo and Greiner, 2007). However, many impor- tant learning problems involve predicting structured outputs on instances, such as sequences and trees. [FIGURE] illustrates how, for example, an information extrac- tion problem can be viewed as a sequence labeling task. Let x = ⟨x1, . . . , xT⟩ be an observation sequence of length T with a corresponding label sequence y = ⟨y1, . . . , yT⟩. Words in a sentence correspond to tokens in the input sequence x, which are mapped to labels in y. [FIGURE](a) presents an example ⟨x, y⟩pair. The labels indicate whether a given word belongs to a particular entity class of interest (org and loc in this case, for “organization” and “location,” respectively) or not (null). Unlike simpler classiﬁcation tasks, each instance x in this setting is not rep- resented by a single feature vector, but rather a structured sequence of feature vectors: one for each token (i.e., word). For example, the word “Madison” might be described by the features WORD=Madison and CAPITALIZED. However, it can variously correspond to the labels person (“The fourth U.S. President James Madison...”), loc (“The city of Madison, Wisconsin...”), and org (“Madison de- feated St. Cloud in yesterday’s hockey match...”). The appropriate label for a to- ken often depends on its context in the sequence. For sequence-labeling problems like information extraction, labels are typically predicted by a sequence model 25",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 25,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 29 --- based on a probabilistic ﬁnite state machine, such as CRFs or HMMs. An exam- ple sequence model is shown in [FIGURE](b). Settles and Craven (2008) present and evaluate a large number of active learn- ing algorithms for sequence labeling tasks using probabilistic sequence models like CRFs. Most of these algorithms can be generalized to other probabilistic sequence models, such as HMMs (Dagan and Engelson, 1995; Scheffer et al., 2001) and probabilistic context-free grammars (Baldridge and Osborne, 2004; Hwa, 2004). Thompson et al. (1999) also propose query strategies for structured output tasks like semantic parsing and information extraction using inductive logic programming methods. 5.2 Batch-Mode Active Learning In most active learning research, queries are selected in serial, i.e., one at a time. However, sometimes the training time required to induce a model is slow or ex- pensive, as with large ensemble methods and many structured prediction tasks (see Section 5.1). Consider also that sometimes a distributed, parallel labeling envi- ronment may be available, e.g., multiple annotators working on different labeling workstations at the same time on a network. In both of these cases, selecting queries in serial may be inefﬁcient. By contrast, batch-mode active learning al- lows the learner to query instances in groups, which is better suited to parallel labeling environments or models with slow training procedures. The challenge in batch-mode active learning is how to properly assemble the optimal query batch Q. Myopically querying the “N-best” queries according to a given instance-level query strategy often does not work well, since it fails to consider the overlap in information content among the “best” instances. To address this, a few batch-mode active learning algorithms have been proposed. Brinker (2003) considers an approach for SVMs that explicitly incorporates di- versity among instances in the batch. Xu et al. (2007) propose a similar approach for SVM active learning, which also incorporates a density measure. Speciﬁcally, they query cluster centroids for instances that lie close to the decision boundary. Hoi et al. (2006a,b) extend the Fisher information framework (Section 3.4) to the batch-mode setting for binary logistic regression. Most of these approaches use greedy heuristics to ensure that instances in the batch are both diverse and infor- mative, although Hoi et al. (2006b) exploit the properties of submodular functions to ﬁnd near-optimal batches. Alternatively, Guo and Schuurmans (2008) treat batch construction for logistic regression as a discriminative optimization prob- lem, and attempt to construct the most informative batch directly. For the most 26",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 26,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 30 --- part, these approaches show improvements over random batch sampling, which in turn is generally better than simple “N-best” batch construction. 5.3 Active Learning With Costs In some learning problems, the cost of acquiring labeled data can vary from one instance to the next. If our goal in active learning is to minimize the overall cost of training an accurate model, then reducing the number of labeled instances does not necessarily guarantee a reduction in overall labeling cost. One proposed approach for reducing annotation effort in active learning involves using the current trained model to assist in the labeling of query instances by pre-labeling them in struc- tured learning tasks like parsing [CITATION] or information extraction [CITATION]. However, such methods do not actu- ally represent or reason about labeling costs. Instead, they attempt to reduce cost indirectly by minimizing the number of annotation actions required for a query that has already been selected. Another group of cost-sensitive active learning approaches explicitly accounts for varying label costs in active learning. Kapoor et al. (2007) propose an ap- proach called value of information (VOI) that takes into account both labeling costs and estimated misclassiﬁcation costs. In this setting, each candidate query is evaluated by summing the labeling cost for the instance and the expected fu- ture misclassiﬁcation costs that would be incurred if the instance were added to the training set. Instead of using real costs, however, their experiments make the simplifying assumption that the cost of labeling a voicemail message is a linear function of its length (e.g., ten cents per second). King et al. (2004) use a sim- ilar active learning approach in an attempt to reduce actual labeling costs. They describe a “robot scientist” which can execute a series of autonomous biological experiments to discover metabolic pathways, with the objective of minimizing the cost of materials used (i.e., the cost of an experiment plus the expected total cost of future experiments until the correct hypothesis is found). In the settings above, however, the cost of annotating an instance is assumed to be ﬁxed and known to the learner before querying. Settles et al. (2008a) propose a novel approach to cost-sensitive active learning in settings where annotation costs are variable and not known, e.g., when the labeling cost is a function of elapsed annotation time. They learn a regression cost-model alongside the active task-model which tries to predict the real (unknown) annotation cost based on a few simple “meta features” on the instances. An analysis of four data sets using real-world human annotation costs reveals the following: 27",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 27,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 31 --- • In some domains, annotation costs are not (approximately) constant across instances, and can vary considerably. • Consequently, active learning approaches which ignore cost may perform no better than random selection (i.e., passive learning). • The cost of annotating an instance may not be intrinsic, but may instead vary based on the person doing the annotation. • The measured cost for an annotation may include stochastic components. In particular, there are at least two types of noise: jitter (minor variations due to annotator fatigue, latency, etc.) and pause (major variations that should be shorter under normal circumstances). • In some domains, unknown annotation costs can be accurately predicted, even after seeing only a few training instances. Moreover, these learned cost-models are signiﬁcantly more accurate than simple cost heuristics (e.g., a linear function of document length). Empirical experiments show that learned cost-models can predict annotation times accurately, however further work is warranted to determine how such ap- proximate, predicted labeling costs can be utilized effectively by cost-sensitive active learning systems. Settles et al. (2008a) show that simply dividing infor- mativeness (e.g., uncertainty sampling or QBC scores) by cost is not an effective cost-reducing strategy for information extraction tasks. However, results from Haertel et al. (2008) suggest that this simple approach, which they call return on investment (ROI), can be effective for part-of-speech tagging, although like most previous work they use ﬁxed heuristic cost models. 5.4 Alternative Query Types To date, most work in active learning has assumed that a query unit is of the same type as the target concept to be learned. For example, if the task is to assign class labels to documents, the learner must query a document and obtains its label. What other forms might a query take? Settles et al. (2008b) introduce an alternative query scenario in the context of multiple-instance active learning. In multiple-instance (MI) learning, instances are grouped into bags (i.e., multi-sets), and it is the bags, rather than instances, that are labeled for training. A bag is labeled negative if and only if all of its 28",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 28,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 32 --- bag: image = { instances: segments } bag: document = { instances: passages } (a) (b) [FIGURE]: Multiple-instance active learning. (a) In content-based image retrieval, images are represented as bags and instances correspond to segmented image regions. An active MI learner may query which segments belong to the object of in- terest, such as the gold medal shown in this image. (b) In text classiﬁcation, documents are bags and the instances represent passages of text. In MI ac- tive learning, the learner may query speciﬁc passages to determine if they are representative of the positive class at hand. instances are negative. A bag is labeled positive, however, if at least one of its instances is positive (note that positive bags may also contain negative instances). The MI setting was formalized by Dietterich et al. (1997) in the context of drug activity prediction, and has since been applied to a wide variety of tasks including content-based image retrieval (Maron and Lozano-Perez, 1998; Andrews et al., 2003; Rahmani and Goldman, 2006) and text classiﬁcation (Andrews et al., 2003; Ray and Craven, 2005). [FIGURE] illustrates how the MI representation can be applied to (a) content- based image retrieval (CBIR) and to (b) text classiﬁcation. For the CBIR task, images are represented as bags and instances correspond to segmented regions of the image. A bag representing a given image is labeled positive if the image con- tains some object of interest. The MI paradigm is well suited to this task because only a few regions of an image may represent the object of interest, such as the gold medal in [FIGURE](a). An advantage of the MI representation here is that it is signiﬁcantly easier to label an entire image than it is to label each segment, or even a subset of the image segments. For the text classiﬁcation task, documents can be represented as bags and instances correspond to short passages (e.g., paragraphs) 29",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 29,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 33 --- that comprise each document. The MI representation is compelling for classiﬁ- cation tasks for which document labels are freely available or cheaply obtained (e.g., from online indexes and databases), but the target concept is represented by only a few passages. For MI learning tasks such as these, it is possible to obtain labels both at the bag level and directly at the instance level. Fully labeling all instances, however, is expensive. Often the rationale for formulating the learning task as an MI prob- lem is that it allows us to take advantage of coarse labelings that may be available at low cost, or even for free. In MI active learning, however, the learner is some- times allowed to query for labels at a ﬁner granularity than the target concept, e.g., querying passages rather than entire documents, or segmented image regions rather than entire images. Settles et al. (2008b) focus on this type of active learn- ing with a generalization of logistic regression. Vijayanarasimhan and Grauman (2009) have extended the idea to SVMs for the image retrieval task, and also ex- plore an approach that interleaves queries at varying levels of granularity. Raghavan et al. (2006) have proposed a related idea for traditional classiﬁca- tion problems called tandem learning, in which the learner is allowed to query for the labels of features as well as entire instances. They report not only that interleaving document-level and word-level queries are very effective for a text classiﬁcation problem, but also that words (features) are often much easier for human annotators to label in user studies. 6 Related Research Areas Research in active learning is driven by two key ideas: (i) the learner should be allowed to ask questions, and (ii) unlabeled data are often readily available or easily obtained. There are a few related research areas with rich literature as well. 6.1 Semi-Supervised Learning Active learning and semi-supervised learning (for a good introduction, see Zhu, 2005b) both trafﬁc in making the most out of unlabeled data. As a result, there are a few conceptual overlaps between the two areas that are worth considering. For example, a very basic semi-supervised technique is self-training [CITATION], in which the learner is ﬁrst trained with a small amount of labeled data, and then used to classify the unlabeled data. Typically the most conﬁdent unlabeled instances, together with their predicted labels, are added to the training set, and 30",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 30,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 34 --- the process repeats. A complementary technique in active learning is uncertainty sampling (see Section 3.1), where the instances about which the model is least conﬁdent are selected for querying. Similarly, multi-view learning [CITATION] and co-training [CITATION] use ensemble methods for semi-supervised learning. Initially, separate models are trained with the labeled data (usually using separate, conditionally independent feature sets), which then classify the unlabeled data, and “teach” the other models with a few unlabeled examples (with predicted labels) about which they are most conﬁdent. This helps to reduce the size of the version space, i.e., the models must agree on the unlabeled data as well as the labeled data. Query- by-committee (see Section 3.2) is an active learning compliment here, as the com- mittee represents different parts of the version space, and is used to query the unlabeled instances about which they do not agree. Through these illustrations, we begin to see that active learning and semi- supervised learning attack the same problem from opposite directions. While semi-supervised learning exploits what the learner thinks it already knows about the unlabeled data, active learning attempts to explore the unknown aspects. It is therefore natural to think about combining the two. Some example formulations of semi-supervised active learning include McCallum and Nigam (1998), Muslea et al. (2000), Zhu et al. (2003), Zhou et al. (2004), and Tur et al. (2005). 6.2 Reinforcement Learning In reinforcement learning [CITATION], the learner interacts with the world via “actions,” and tries to ﬁnd an optimal policy of behavior with respect to “rewards” it receives from the environment. For example, consider a machine that is learning how to play chess. In a supervised setting, one might provide the learner with board conﬁgurations from a database of chess games along with labels indicating which moves ultimately resulted in a win or loss. In a rein- forcement setting, however, the machine actually plays the game against real or simulated opponents [CITATION]. Each board conﬁguration (state) allows for certain moves (actions), which result in rewards that are positive (e.g., cap- turing the opponent’s queen) or negative (e.g., having its own queen taken). The learner aims to improve as it plays more games. The relationship with active learning is that, in order to perform well, the learner must be proactive. It is easy to converge on a policy of actions that have worked well in the past but are sub-optimal or inﬂexible. In order to improve, a reinforcement learner must take risks and try out actions for which it is uncer- 31",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 31,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 35 --- tain about the outcome, just as an active learner requests labels for instances it is uncertain how to label. This is often called the “exploration-exploitation” trade- off in the reinforcement learning literature. Furthermore, Mihalkova and Mooney (2006) consider an explicitly active reinforcement learning approach with aims to reduce the number of actions required to ﬁnd an optimal policy. 6.3 Equivalence Query Learning Another closely related research area is learning with equivalence queries (An- gluin, 1988). Similar to membership query learning (see Section 2.1), here the learner is allowed to synthesize queries de novo. However, instead of generating an instance to be labeled by the oracle, the learner instead generates a hypothesis of the target concept class, and the oracle either conﬁrms or denies that the hy- pothesis is correct. If it is incorrect, the oracle should provide a counter-example, i.e., an instance that would be labeled differently by the true concept and the query hypothesis. There seem to be few practical applications of equivalence query learning, because the oracle often does not know (or cannot provide) an exact description of the concept class for real-world problems. Otherwise, it would be sufﬁcient to create an “expert system” by hand and machine learning is not required. However, it is an interesting intellectual exercise, and learning from combined membership and equivalence queries is in fact the basis of a popular inductive logic game called Zendo2. 6.4 Active Class Selection Active learning assumes that instances are freely or inexpensively obtained, and it is the labeling process that incurs a cost. Imagine the opposite scenario, how- ever, where a learner is allowed to query a known class label, and obtaining each instance incurs a cost. This fairly new problem setting is known as active class selection. Lomasky et al. (2007) propose several active class selection query al- gorithms for an “artiﬁcial nose” task, in which a machine learns to discriminate between different vapor types (the class labels) which must be chemically synthe- sized (to generate the instances). Some of their approaches show signiﬁcant gains over uniform class sampling, the “passive” learning equivalent. 2http://www.wunderland.com/icehouse/Zendo/ 32",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 32,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 36 --- 6.5 Active Feature Acquisition and Classiﬁcation In some learning domains, instances may have incomplete feature descriptions. For example, many data mining tasks in modern business are characterized by nat- urally incomplete customer data, due to reasons such as data ownership, client dis- closure, or technological limitations. Consider a credit card company that wishes to model its most proﬁtable customers; the company has access to data on client transactions using their own cards, but no data on transactions using cards from other companies. Here, the task of the model is to classify a customer using in- complete purchase information as the feature set. Similarly, consider a learning model used in medical diagnosis which has access to some patient symptom in- formation, but not other symptoms that require complex or expensive procedures. Here, the task of the model is to suggest a diagnosis using incomplete symptom information as the feature set. In these domains, active feature acquisition (Zheng and Padmanabhan, 2002; Melville et al., 2004) seeks to alleviate these problems by allowing the learner to request more complete feature information. The assumption is that some ad- ditional features can be obtained at a cost, such as leasing transaction records from other credit card companies, or running additional diagnostic procedures. The goal in active feature acquisition is to select the most informative features to obtain, rather than randomly or exhaustively acquiring all new features for all training instances. The difference between this learning setting and typical active learning is that these models request salient feature values rather than instance labels. Similarly, work in active classiﬁcation [CITATION] considers the case in which features may be obtained during classiﬁcation rather than training. 6.6 Model Parroting and Compression Different machine learning algorithms possess different properties. In some cases, it is desirable to induce a model using one type of model class, and then “trans- fer” that model’s knowledge to a model of a different class with another set of properties. For example, artiﬁcial neural networks have been shown to achieve better generalization accuracy than decision trees for many applications. How- ever, decision trees represent symbolic hypotheses of the learned concept, and are therefore much more comprehensible to humans, who can inspect the logical rules and understand what the model has learned. Craven and Shavlik (1996) pro- pose the TREPAN (Trees Parroting Networks) algorithm to extract highly accurate decision trees from trained artiﬁcial neural networks (or other incomprehensible 33",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 33,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 37 --- model classes), providing comprehensible, symbolic interpretations. Buciluˇa et al. (2006) have adapted this idea to “compress” very large and computationally ex- pensive model classes, such as complex ensembles, into smaller and more efﬁcient model classes, such as neural networks. These approaches can be thought of as active learning methods where the ora- cle is in fact another machine learning model (i.e., the one being parroted or com- pressed) rather than, say, a human annotator. In both cases, the “oracle model” can be trained using a small set of the available labeled data, and the “parrot model” is allowed to query the the oracle model for (i) the labels of any unlabeled data that is available, or (ii) synthesize new instances de novo. These two model parroting and compression approaches correspond to the pool-based and membership query scenarios for active learning, respectively. Acknowledgements I would like to thank Mark Craven, Jerry Zhu, Jude Shavlik, David Page, Andrew McCallum, Rong Jin, John Langford, Aron Culotta, Greg Druck, Steve Hanneke, Robbie Haertel, Ashish Kapoor, Clare Monteleoni, and the other colleagues who have discussed active learning with me, both online and in person. References N. Abe and H. Mamitsuka. Query learning strategies using boosting and bagging. In Proceedings of the International Conference on Machine Learning (ICML), pages 1–9. Morgan Kaufmann, 1998. S. Andrews, I. Tsochantaridis, and T. Hofmann. Support vector machines for multiple-instance learning. In Advances in Neural Information Processing Sys- tems (NIPS), volume 15, pages 561–568. MIT Press, 2003. D. Angluin. Queries revisited. In Proceedings of the International Conference on Algorithmic Learning Theory, pages 12–31. Springer-Verlag, 2001. D. Angluin. Queries and concept learning. Machine Learning, 2:319–342, 1988. M.F. Balcan, A. Beygelzimer, and J. Langford. Agnostic active learning. In Pro- ceedings of the International Conference on Machine Learning (ICML), pages 65–72. ACM Press, 2006. 34",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 34,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 38 --- M.F. Balcan, S. Hanneke, and J. Wortman. The true sample complexity of active learning. In Proceedings of the Conference on Learning Theory (COLT), pages 45–56. Springer, 2008. J. Baldridge and M. Osborne. Active learning and the total cost of annotation. In Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP), pages 9–16. ACL Press, 2004. E.B. Baum and K. Lang. Query learning can work poorly when a human oracle is used. In Proceedings of the IEEE International Joint Conference on Neural Networks, 1992. J. Baxter, A. Tridgell, and L. Weaver. Reinforcement learning and chess. In J. Furnkranz and M. Kubat, editors, Machines that Learn to Play Games, pages 91–116. Nova Science Publishers, 2001. A.L. Berger, V.J. Della Pietra, and S.A. Della Pietra. A maximum entropy ap- proach to natural language processing. Computational Linguistics, 22(1):39– 71, 1996. A. Blum and T. Mitchell. Combining labeled and unlabeled data with co-training. In Proceedings of the Conference on Learning Theory (COLT), pages 92–100. Morgan Kaufmann, 1998. C. Bonwell and J. Eison. Active Learning: Creating Excitement in the Classroom. Jossey-Bass, 1991. L. Breiman. Bagging predictors. Machine Learning, 24(2):123–140, 1996. K. Brinker. Incorporating diversity in active learning with support vector ma- chines. In Proceedings of the International Conference on Machine Learning (ICML), pages 59–66. AAAI Press, 2003. C. Buciluˇa, R. Caruana, and A. Niculescu-Mizil. Model compression. In Pro- ceedings of the International Conference on Knowledge Discovery and Data Mining (KDD), pages 535–541. ACM Press, 2006. N. Cesa-Bianchi, C. Gentile, A. Tironi, and L. Zaniboni. Worst-case analysis of selective sampling for linear-threshold algorithms. In Advances in Neural In- formation Processing Systems (NIPS), volume 17, pages 233–240. MIT Press, 2005. 35",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 35,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 39 --- D. Cohn. Neural network exploration using optimal experiment design. In Ad- vances in Neural Information Processing Systems (NIPS), volume 6, pages 679–686. Morgan Kaufmann, 1994. D. Cohn, L. Atlas, and R. Ladner. Improving generalization with active learning. Machine Learning, 15(2):201–221, 1994. D. Cohn, Z. Ghahramani, and M.I. Jordan. Active learning with statistical models. Journal of Artiﬁcial Intelligence Research, 4:129–145, 1996. C. Cortes and V.N. Vapnik. Support-vector networks. Machine Learning, 20(3): 273–297, 1995. M. Craven and J. Shavlik. Extracting tree-structured representations of trained networks. In Advances in Neural Information Processing Systems (NIPS), vol- ume 8, pages 24–30. MIT Press, 1996. A. Culotta and A. McCallum. Reducing labeling effort for stuctured prediction tasks. In Proceedings of the National Conference on Artiﬁcial Intelligence (AAAI), pages 746–751. AAAI Press, 2005. I. Dagan and S. Engelson. Committee-based sampling for training probabilistic classiﬁers. In Proceedings of the International Conference on Machine Learn- ing (ICML), pages 150–157. Morgan Kaufmann, 1995. S. Dasgupta. Analysis of a greedy active learning strategy. In Advances in Neu- ral Information Processing Systems (NIPS), volume 16, pages 337–344. MIT Press, 2004. S. Dasgupta, A. Kalai, and C. Monteleoni. Analysis of perceptron-based active learning. In Proceedings of the Conference on Learning Theory (COLT), pages 249–263. Springer, 2005. S. Dasgupta, D. Hsu, and C. Monteleoni. A general agnostic active learning al- gorithm. In Advances in Neural Information Processing Systems (NIPS), vol- ume 20, pages 353–360. MIT Press, 2008. V.R. de Sa. Learning classiﬁcation with unlabeled data. In Advances in Neural Information Processing Systems (NIPS), volume 6, pages 112–119. MIT Press, 1994. 36",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 36,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 40 --- T. Dietterich, R. Lathrop, and T. Lozano-Perez. Solving the multiple-instance problem with axis-parallel rectangles. Artiﬁcial Intelligence, 89:31–71, 1997. R. Duda, P. Hart, and D. Stork. Pattern Classiﬁcation. Wiley-Interscience, 2001. V. Federov. Theory of Optimal Experiments. Academic Press, 1972. Y. Freund and R.E. Schapire. A decision-theoretic generalization of on-line learn- ing and an application to boosting. Journal of Computer and System Sciences, 55(1):119–139, 1997. Y. Freund, H.S. Seung, E. Shamir, and N. Tishby. Selective samping using the query by committee algorithm. Machine Learning, 28:133–168, 1997. A. Fujii, T. Tokunaga, K. Inui, and H. Tanaka. Selective sampling for example- based word sense disambiguation. Computational Linguistics, 24(4):573–597, 1998. S. Geman, E. Bienenstock, and R. Doursat. Neural networks and the bias/variance dilemma. Neural Computation, 4:1–58, 1992. R. Gilad-Bachrach, A. Navot, and N. Tishby. Query by committee made real. In Advances in Neural Information Processing Systems (NIPS), volume 18, pages 443–450. MIT Press, 2006. R. Greiner, A. Grove, and D. Roth. Learning cost-sensitive active classiﬁers. Artiﬁcial Intelligence, 139:137–174, 2002. Y. Guo and R. Greiner. Optimistic active learning using mutual information. In Proceedings of International Joint Conference on Artiﬁcial Intelligence (IJ- CAI), pages 823–829. AAAI Press, 2007. Y. Guo and D. Schuurmans. Discriminative batch mode active learning. In Ad- vances in Neural Information Processing Systems (NIPS), number 20, pages 593–600. MIT Press, Cambridge, MA, 2008. R. Haertel, K. Seppi, E. Ringger, and J. Carroll. Return on investment for active learning. In Proceedings of the NIPS Workshop on Cost-Sensitive Learning, 2008. 37",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 37,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 41 --- S. Hanneke. A bound on the label complexity of agnostic active learning. In Pro- ceedings of the International Conference on Machine Learning (ICML), pages 353–360. ACM Press, 2007. A. Hauptmann, W. Lin, R. Yan, J. Yang, and M.Y. Chen. Extreme video retrieval: joint maximization of human and computer performance. In Proceedings of the ACM Workshop on Multimedia Image Retrieval, pages 385–394. ACM Press, 2006. D. Haussler. Learning conjunctive concepts in structural domains. Machine Learning, 4(1):7–40, 1994. S.C.H. Hoi, R. Jin, and M.R. Lyu. Large-scale text categorization by batch mode active learning. In Proceedings of the International Conference on the World Wide Web, pages 633–642. ACM Press, 2006a. S.C.H. Hoi, R. Jin, J. Zhu, and M.R. Lyu. Batch mode active learning and its application to medical image classiﬁcation. In Proceedings of the International Conference on Machine Learning (ICML), pages 417–424. ACM Press, 2006b. R. Hwa. Sample selection for statistical parsing. Computational Linguistics, 30 (3):73–77, 2004. A. Kapoor, E. Horvitz, and S. Basu. Selective supervision: Guiding super- vised learning with decision-theoretic active learning,. In Proceedings of In- ternational Joint Conference on Artiﬁcial Intelligence (IJCAI), pages 877–882. AAAI Press, 2007. R.D. King, K.E. Whelan, F.M. Jones, P.G. Reiser, C.H. Bryant, S.H. Muggleton, D.B. Kell, and S.G. Oliver. Functional genomic hypothesis generation and ex- perimentation by a robot scientist. Nature, 427(6971):247–52, 2004. V. Krishnamurthy. Algorithms for optimal scheduling and management of hidden markov model sensors. IEEE Transactions on Signal Processing, 50(6):1382– 1397, 2002. S. Kullback and R.A. Leibler. On information and sufﬁciency. Annals of Mathe- matical Statistics, 22:79–86, 1951. 38",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 38,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 42 --- J. Lafferty, A. McCallum, and F. Pereira. Conditional random ﬁelds: Probabilistic models for segmenting and labeling sequence data. In Proceedings of the In- ternational Conference on Machine Learning (ICML), pages 282–289. Morgan Kaufmann, 2001. K. Lang. Newsweeder: Learning to ﬁlter netnews. In Proceedings of the Inter- national Conference on Machine Learning (ICML), pages 331–339. Morgan Kaufmann, 1995. D. Lewis and J. Catlett. Heterogeneous uncertainty sampling for supervised learn- ing. In Proceedings of the International Conference on Machine Learning (ICML), pages 148–156. Morgan Kaufmann, 1994. D. Lewis and W. Gale. A sequential algorithm for training text classiﬁers. In Proceedings of the ACM SIGIR Conference on Research and Development in Information Retrieval, pages 3–12. ACM/Springer, 1994. M. Lindenbaum, S. Markovitch, and D. Rusakov. Selective sampling for nearest neighbor classiﬁers. Machine Learning, 54(2):125–152, 2004. Y. Liu. Active learning with support vector machine applied to gene expression data for cancer classiﬁcation. Journal of Chemical Information and Computer Sciences, 44:1936–1941, 2004. R. Lomasky, C.E. Brodley, M. Aernecke, D. Walt, and M. Friedl. Active class selection. In Proceedings of the European Conference on Machine Learning (ECML), pages 640–647. Springer, 2007. D. MacKay. Information-based objective functions for active data selection. Neu- ral Computation, 4(4):590–604, 1992. O. Maron and T. Lozano-Perez. A framework for multiple-instance learning. In Advances in Neural Information Processing Systems (NIPS), volume 10, pages 570–576. MIT Press, 1998. A. McCallum and K. Nigam. Employing EM in pool-based active learning for text classiﬁcation. In Proceedings of the International Conference on Machine Learning (ICML), pages 359–367. Morgan Kaufmann, 1998. P. Melville and R. Mooney. Diverse ensembles for active learning. In Proceedings of the International Conference on Machine Learning (ICML), pages 584–591. Morgan Kaufmann, 2004. 39",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 39,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 43 --- P. Melville, M. Saar-Tsechansky, F. Provost, and R. Mooney. Active feature-value acquisition for classiﬁer induction. In Proceedings of the IEEE Conference on Data Mining (ICDM), pages 483–486. IEEE Press, 2004. L. Mihalkova and R. Mooney. Using active relocation to aid reinforcement learn- ing. In Proccedings of the Florida Artiﬁcial Intelligence Research Society (FLAIRS), pages 580–585. AAAI Press, 2006. T. Mitchell. Generalization as search. Artiﬁcial Intelligence, 18:203–226, 1982. T. Mitchell. Machine Learning. McGraw-Hill, 1997. C. Monteleoni. Learning with Online Constraints: Shifting Concepts and Active Learning. PhD thesis, Massachusetts Institute of Technology, 2006. R. Moskovitch, N. Nissim, D. Stopel, C. Feher, R. Englert, and Y. Elovici. Im- proving the detection of unknown computer worms activity using active learn- ing. In Proceedings of the German Conference on AI, pages 489–493. Springer, 2007. I. Muslea, S. Minton, and C.A. Knoblock. Selective sampling with redundant views. In Proceedings of the National Conference on Artiﬁcial Intelligence (AAAI), pages 621–626. AAAI Press, 2000. H.T. Nguyen and A. Smeulders. Active learning using pre-clustering. In Pro- ceedings of the International Conference on Machine Learning (ICML), pages 79–86. ACM Press, 2004. G. Paass and J. Kindermann. Bayesian query construction for neural network models. In Advances in Neural Information Processing Systems (NIPS), vol- ume 7, pages 443–450. MIT Press, 1995. H. Raghavan, O. Madani, and R. Jones. Active learning with feedback on both features and instances. Journal of Machine Learning Research, 7:1655–1686, 2006. R. Rahmani and S.A. Goldman. MISSL: Multiple-instance semi-supervised learn- ing. In Proceedings of the International Conference on Machine Learning (ICML), pages 705–712. ACM Press, 2006. 40",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 40,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 44 --- S. Ray and M. Craven. Supervised versus multiple instance learning: An empir- ical comparison. In Proceedings of the International Conference on Machine Learning (ICML), pages 697–704. ACM Press, 2005. N. Roy and A. McCallum. Toward optimal active learning through sampling es- timation of error reduction. In Proceedings of the International Conference on Machine Learning (ICML), pages 441–448. Morgan Kaufmann, 2001. T. Scheffer, C. Decomain, and S. Wrobel. Active hidden Markov models for infor- mation extraction. In Proceedings of the International Conference on Advances in Intelligent Data Analysis (CAIDA), pages 309–318. Springer-Verlag, 2001. A.I. Schein and L.H. Ungar. Active learning for logistic regression: An evaluation. Machine Learning, 68(3):235–265, 2007. M.J. Schervish. Theory of Statistics. Springer, 1995. B. Settles. Curious Machines: Active Learning with Structured Instances. PhD thesis, University of Wisconsin–Madison, 2008. B. Settles and M. Craven. An analysis of active learning strategies for sequence labeling tasks. In Proceedings of the Conference on Empirical Methods in Nat- ural Language Processing (EMNLP), pages 1069–1078. ACL Press, 2008. B. Settles, M. Craven, and L. Friedland. Active learning with real annotation costs. In Proceedings of the NIPS Workshop on Cost-Sensitive Learning, pages 1–10, 2008a. B. Settles, M. Craven, and S. Ray. Multiple-instance active learning. In Advances in Neural Information Processing Systems (NIPS), volume 20, pages 1289– 1296. MIT Press, 2008b. H.S. Seung, M. Opper, and H. Sompolinsky. Query by committee. In Proceed- ings of the ACM Workshop on Computational Learning Theory, pages 287–294, 1992. C.E. Shannon. A mathematical theory of communication. Bell System Technical Journal, 27:379–423,623–656, 1948. R. Sutton and A.G. Barto. Reinforcement Learning: An Introduction. MIT Press, 1998. 41",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 41,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 45 --- C.A. Thompson, M.E. Califf, and R.J. Mooney. Active learning for natural lan- guage parsing and information extraction. In Proceedings of the International Conference on Machine Learning (ICML), pages 406–414. Morgan Kaufmann, 1999. S. Tong. Active Learning: Theory and Applications. PhD thesis, Stanford Uni- versity, 2001. S. Tong and E. Chang. Support vector machine active learning for image re- trieval. In Proceedings of the ACM International Conference on Multimedia, pages 107–118. ACM Press, 2001. S. Tong and D. Koller. Support vector machine active learning with applications to text classiﬁcation. In Proceedings of the International Conference on Machine Learning (ICML), pages 999–1006. Morgan Kaufmann, 2000. G. Tur, D. Hakkani-T¨ur, and R.E. Schapire. Combining active and semi- supervised learning for spoken language understanding. Speech Communica- tion, 45(2):171–186, 2005. L.G. Valiant. A theory of the learnable. Communications of the ACM, 27(11): 1134–1142, 1984. V.N. Vapnik and A. Chervonenkis. On the uniform convergence of relative fre- quencies of events to their probabilities. Theory of Probability and Its Applica- tions, 16:264–280, 1971. S. Vijayanarasimhan and K. Grauman. Multi-level active prediction of useful im- age annotations for recognition. In Advances in Neural Information Processing Systems (NIPS), volume 21. MIT Press, 2009. Z. Xu, R. Akella, and Y. Zhang. Incorporating diversity and density in active learning for relevance feedback. In Proceedings of the European Conference on IR Research (ECIR), pages 246–257. Springer-Verlag, 2007. R. Yan, J. Yang, and A. Hauptmann. Automatically labeling video data using multi-class active learning. In Proceedings of the International Conference on Computer Vision, pages 516–523. IEEE Press, 2003. D. Yarowsky. Unsupervised word sense disambiguation rivaling supervised meth- ods. In Proceedings of the Association for Computational Linguistics (ACL), pages 189–196. ACL Press, 1995. 42",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 42,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  },
+  {
+    "text": "--- Page 46 --- H. Yu. SVM selective sampling for ranking with application to data retrieval. In Proceedings of the International Conference on Knowledge Discovery and Data Mining (KDD), pages 354–363. ACM Press, 2005. C. Zhang and T. Chen. An active learning framework for content based informa- tion retrieval. IEEE Transactions on Multimedia, 4(2):260–268, 2002. T. Zhang and F.J. Oles. A probability analysis on the value of unlabeled data for classiﬁcation problems. In Proceedings of the International Conference on Machine Learning (ICML), pages 1191–1198. Morgan Kaufmann, 2000. Z. Zheng and B. Padmanabhan. On active learning for data acquisition. In Pro- ceedings of the IEEE Conference on Data Mining (ICDM), pages 562–569. IEEE Press, 2002. Z.H. Zhou, K.J. Chen, and Y. Jiang. Exploiting unlabeled data in content-based image retrieval. In Proceedings of the European Conference on Machine Learn- ing (ECML), pages 425–435. Springer, 2004. X. Zhu. Semi-Supervised Learning with Graphs. PhD thesis, Carnegie Mellon University, 2005a. X. Zhu. Semi-supervised learning literature survey. Computer Sciences Technical Report 1530, University of Wisconsin–Madison, 2005b. X. Zhu, J. Lafferty, and Z. Ghahramani. Combining active learning and semi- supervised learning using Gaussian ﬁelds and harmonic functions. In Proceed- ings of the ICML Workshop on the Continuum from Labeled to Unlabeled Data, pages 58–65, 2003. 43  \n--- Page 47 --- Index active class selection, 32 active classiﬁcation, 33 active feature acquisition, 33 active learning, 3 agnostic active learning, 24 batch-mode active learning, 26 classiﬁcation, 3 cost-sensitive active learning, 27 entropy, 11 equivalence queries, 32 estimated error reduction, 19 expected gradient length (EGL), 15 Fisher information, 17 information density, 20 information extraction, 3, 25 KL divergence, 14 learning curves, 6 membership queries, 8 model compression, 33 model parroting, 33 multiple-instance active learning, 28 oracle, 3 PAC learning model, 23 pool-based active learning, 4, 10 query, 3 query strategy, 11 query-by-committee (QBC), 12 region of uncertainty, 9 regression, 16 reinforcement learning, 31 return on investment (ROI), 28 selective sampling, 9 semi-supervised learning, 30 sequence labeling, 25 speech recognition, 3 stream-based active learning, 9 structured outputs, 25 tandem learning, 30 uncertainty sampling, 4, 11 value of information (VOI), 27 variance reduction, 16 VC dimension, 23 version space, 9, 12 44",
+    "source": "ActiveLearning-Settle.pdf",
+    "chunk_id": 43,
+    "section": "",
+    "title": "Active Learning Literature Survey",
+    "authors": [
+      "Burr Settles",
+      "January 2009",
+      "Active Learning Literature Survey",
+      "--- Page 2 ---",
+      "Technical Report #1648"
+    ],
+    "year": "2009"
+  }
+]

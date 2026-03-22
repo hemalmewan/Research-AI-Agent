@@ -1,0 +1,91 @@
+##
+# params.yaml
+#
+# Runtime configuration for the Research Agent.
+# Controls provider selection, LLM behaviour, embedding, chunking,
+# retrieval, web search, storage paths, and vector store settings.
+#
+# Sections:
+#   provider      - Active LLM provider and model tier selection.
+#                   `default`             : provider to use (openrouter | openai)
+#                   `tier`                : model capability tier (general | strong | reasoning)
+#                   `openrouter_base_url` : base URL for the OpenRouter API
+#
+#   llm           - Parameters passed to the chat completion call.
+#                   `temperature`      : sampling temperature (0.0 = deterministic)
+#                   `max_tokens`       : maximum tokens in the generated response
+#                   `streaming`        : enable token streaming (true | false)
+#                   `parallel_workers` : number of concurrent LLM requests
+#
+#   embedding     - Embedding model and batching settings.
+#                   `tier`       : embedding model tier (default | small)
+#                   `batch_size` : number of texts embedded per API call
+#
+#   chunking      - Document splitting parameters for the vector store.
+#                   `chunk_size`    : target character size of each chunk
+#                   `chunk_overlap` : overlap between consecutive chunks
+#
+#   retrieval     - Vector-store retrieval settings.
+#                   `top_k`                : number of chunks returned per query
+#                   `similarity_threshold` : minimum cosine similarity to include a chunk
+#
+#   web           - Web search provider and query settings.
+#                   `provider`        : search provider (e.g. tavily)
+#                   `max_results`     : maximum search results returned per query
+#                   `prefer_domains`  : domain suffixes to prioritise in results
+#                   `freshness_days`  : maximum age of results in days
+#                   `search_depth`    : search thoroughness ("basic" | "advanced")
+#
+#   paths         - Filesystem paths used by the agent.
+#                   `data_dir`    : root directory for all data
+#                   `folder1_dir` : subdirectory for active learning data
+#                   `folder2_dir` : subdirectory for multimodal data
+#                   `folder3_dir` : subdirectory for pruning & quantization data
+#                   `chunk_dir`   : subdirectory where document chunks are stored
+#
+#   qdrant_client - Qdrant vector store connection settings.
+#                   `collection_name` : name of the Qdrant collection to use
+##
+
+provider:
+  default: openrouter # openrouter | openai
+  tier: general # general | strong | reason
+  openrouter_base_url: https://openrouter.ai/api/v1
+
+llm:
+  temperature: 0.2
+  max_tokens: 1000
+  streaming: false
+  parallel_workers: 3
+
+embedding:
+  tier: default # default | small
+  batch_size: 20
+
+chunking:
+  chunk_size: 800
+  chunk_overlap: 150
+
+retrieval:
+  top_k: 4
+  similarity_threshold: 0.5
+
+web:
+  provider: tavily
+  max_results: 5
+  prefer_domains: [".com", ".edu","arxiv.org", "springer", "ieee", "acm"]
+  freshness_days: 120
+  search_depth: "advanced"
+
+paths:
+  data_dir: data
+  folder1_dir: active_learning
+  folder2_dir: multimodal
+  folder3_dir: pruning_quantization
+  chunk_dir: data/chunking
+
+qdrant_client:
+  collection_name: research_agent
+
+output:
+  timezone: "Asia/Colombo"

@@ -1,0 +1,59 @@
+# =============================================================================
+# requirements.txt
+#
+# Python dependencies for the Research Agent.
+# Install with: pip install -r requirements.txt
+#
+# Note: `pathlib` and `typing` are Python standard-library modules (3.4+)
+#       and do not require installation.
+#
+# Categories:
+#   [Environment & Configuration] - Config loading and secret management
+#   [Token Utilities]             - Tokenisation and context-length tracking
+#   [LLM Provider SDKs]           - Direct API clients for each AI provider
+#   [Web Search]                  - Web search provider client
+#   [LangChain Core & Community]  - Framework, abstractions, and integrations
+#   [Vector Store]                - Vector database client for similarity search
+#   [Document Loaders]            - File parsers for ingesting source documents
+# =============================================================================
+
+# --- Environment & Configuration ---
+pyyaml                  # YAML file parsing (config loading) — import as `yaml`
+python-dotenv           # Loads environment variables from .env files
+
+# --- Token Utilities ---
+tiktoken                # Fast BPE tokeniser for OpenAI models (context counting)
+
+# --- LLM Provider SDKs ---
+openai                  # OpenAI API client (also used by OpenRouter)
+google-generativeai     # Google Gemini API client
+anthropic               # Anthropic Claude API client
+
+# --- Web Search ---
+tavily-python           # Tavily search API client for web retrieval
+
+# --- LangChain Core & Community ---
+langchain               # High-level LangChain framework (chains, agents, tools)
+langchain-community     # Community-maintained integrations and loaders
+langchain-core          # Core abstractions (runnables, prompts, messages)
+langchain-openai        # LangChain integration for OpenAI / OpenRouter
+langchain-google-genai  # LangChain integration for Google Gemini
+langchain-anthropic     # LangChain integration for Anthropic Claude
+langchain-tavily        # LangChain integration for Tavily web search
+
+# --- Vector Store ---
+qdrant-client           # Qdrant vector store client for embedding storage & retrieval
+
+# --- Document Loaders ---
+pypdf                   # PDF document loader and text extractor
+docx
+pymupdf
+
+##---------- Jupyter Kernel----
+ipykernel
+
+##---------- Time Zone-----
+tzdata
+
+##---------- Data Manupulation----
+pandas
