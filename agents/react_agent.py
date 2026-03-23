@@ -134,6 +134,7 @@ class ReactAgent:
             "action":action,
             "query":action_query,
             "tokens":response["total_tokens"],
+            "total_cost":response["total_cost"],
             "latency_ms":response["latency_ms"]
         }
 
@@ -236,6 +237,7 @@ class ReactAgent:
         return{
             "answer":response["response"],
             "tokens":response["total_tokens"],
+            "total_cost":response["total_cost"],
             "latency_ms":response["latency_ms"]
         }
     
@@ -277,6 +279,7 @@ class ReactAgent:
         observations=[]
         all_sources=[]
         total_tokens=0
+        total_cost=0
         steps=[]
 
         if verbose:
@@ -295,6 +298,7 @@ class ReactAgent:
             ## Think Process
             think_result=self.think(query=query,observations=observations)
             total_tokens+=think_result["tokens"]
+            total_cost+=think_result["total_cost"]
 
             if verbose:
                 print(f"\n💭 THOUGHT: {think_result['thought']}")
@@ -331,6 +335,7 @@ class ReactAgent:
             
         answer_result=self.answer(query=query,observations=observations)
         total_tokens+=answer_result["tokens"]
+        total_cost+=answer_result["total_cost"]
 
         if verbose:
             print(f"\n✅ ANSWER:\n{answer_result['answer']}")
@@ -344,6 +349,7 @@ class ReactAgent:
             print("="*80)
             print(f"Iterations:{len(steps)}")
             print(f"Total tokens:{total_tokens}")
+            print(f"Total cost:${total_cost:.5f}")
             print(f"Total time:{total_time_ms}ms")
             print(f"Sources:{len(set(all_sources))}")
         
@@ -355,6 +361,7 @@ class ReactAgent:
             "answer":answer_result["answer"],
             "sources":list(set(all_sources)),
             "total_tokens":total_tokens,
+            "total_cost":total_cost,
             "total_time_ms":total_time_ms
         }
 

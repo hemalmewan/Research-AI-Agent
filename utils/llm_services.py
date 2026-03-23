@@ -167,11 +167,15 @@ class OpenRouterService(LLMService):
         
         llm_response=response.choices[0].message
 
+        ##calculate token cost
+        token_cost=(response.usage.prompt_tokens *0.15 + response.usage.completion_tokens * 0.6)/10**6
+
         return{
             "response":llm_response.content,
             "prompt_tokens":response.usage.prompt_tokens,
             "completion_tokens":response.usage.completion_tokens,
             "total_tokens":response.usage.total_tokens,
+            "total_cost": token_cost,
             "latency_ms":latency,
             "model":self.model
         }
@@ -233,12 +237,16 @@ class OpenRouterService(LLMService):
 
         llm_response=response.choices[0].message
 
+        ##calculate token cost
+        token_cost=(response.usage.prompt_tokens *0.15 + response.usage.completion_tokens * 0.6)/10**6
+
         return{
             "content":llm_response.content,
             "tool_calls":getattr(llm_response,"tool_calls",None),
             "prompt_tokens":response.usage.prompt_tokens,
             "completion_tokens":response.usage.completion_tokens,
             "total_tokens":response.usage.total_tokens,
+            "total_cost": token_cost,
             "latency_ms":latency,
             "model":self.model
 
@@ -335,11 +343,15 @@ class OpenAIService(LLMService):
 
         llm_response=response.choices[0].message
 
+        ##calculate token cost
+        token_cost=(response.usage.prompt_tokens *0.15 + response.usage.completion_tokens * 0.6)/10**6
+
         return{
             "content":llm_response.content,
             "prompt_tokens":response.usage.prompt_tokens,
             "completion_tokens":response.usage.completion_tokens,
             "total_tokens":response.usage.total_tokens,
+            "total_cost": token_cost,
             "latency_ms":latency,
             "model":self.model
         }
@@ -401,12 +413,16 @@ class OpenAIService(LLMService):
 
         llm_response=response.choices[0].message
 
+        ##calculate token cost
+        token_cost=(response.usage.prompt_tokens *0.15 + response.usage.completion_tokens * 0.6)/10**6
+
         return{
             "content":llm_response.content,
             "tool_calls":getattr(llm_response,"tool_calls",None),
             "prompt_tokens":response.usage.prompt_tokens,
             "completion_tokens":response.usage.completion_tokens,
             "total_tokens":response.usage.total_tokens,
+            "total_cost": token_cost,
             "latency_ms":latency,
             "model":self.model
         }

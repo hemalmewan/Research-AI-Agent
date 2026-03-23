@@ -96,6 +96,7 @@ class ReflectionAgent:
         return{
             "draft":response["response"],
             "tokens":response["total_tokens"],
+            "total_cost":response["total_cost"],
             "latency_ms":response["latency_ms"]
         }
     
@@ -136,6 +137,7 @@ class ReflectionAgent:
         return{
             "critique":response["response"],
             "tokens":response["total_tokens"],
+            "total_cost":response["total_cost"],
             "latency_ms":response["latency_ms"]
         }
     
@@ -181,6 +183,7 @@ class ReflectionAgent:
         return{
             "revised":response["response"],
             "tokens":response["total_tokens"],
+            "total_cost":response["total_cost"],
             "latency_ms":response["latency_ms"]
         }
     
@@ -255,6 +258,7 @@ class ReflectionAgent:
             "sufficient":sufficient,
             "reason":reason,
             "tokens":response["total_tokens"],
+            "total_cost":response["total_cost"],
             "latency_ms":response["latency_ms"]
         } 
     
@@ -301,6 +305,7 @@ class ReflectionAgent:
 
         start_time=time.time()
         total_tokens=0
+        total_cost=0
         iterations=[]
 
         if initial_answer:
@@ -326,6 +331,7 @@ class ReflectionAgent:
             ## Critique process
             critique_result=self.critique(query=query,draft_text=current)
             total_tokens+=critique_result["tokens"]
+            total_cost+=critique_result["total_cost"]
 
             if verbose:
                 print("\n" + "-" * 80)
@@ -347,6 +353,7 @@ class ReflectionAgent:
             ## Reverse process
             revise_result=self.revise(query=query,draft_text=current,critique_text=critique_result["critique"])
             total_tokens+=revise_result["tokens"]
+            total_cost+=revise_result["total_cost"]
 
             current=revise_result["revised"]
 
@@ -370,6 +377,7 @@ class ReflectionAgent:
             print("="*80)
             print(f"Iterations:{len(iterations)}")
             print(f"Total tokens:{total_tokens}")
+            print(f"Total cost:${total_cost:.5f}")
             print(f"Total time:{total_time}ms")
 
         return{
@@ -377,6 +385,7 @@ class ReflectionAgent:
             "final_answer":current,
             "iterations":len(iterations),
             "total_tokens":total_tokens,
+            "total_cost":total_cost,
             "total_time_ms":total_time
         }
 
